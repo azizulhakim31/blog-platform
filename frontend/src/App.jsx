@@ -14,6 +14,7 @@ import EditBlog from "./pages/EditBlog";
 import MyBlogs from "./pages/MyBlogs";
 import AuthorProfile from "./pages/AuthorProfile";
 import MyProfile from "./pages/MyProfile";
+import SavedArticles from "./pages/SavedArticles";
 
 const App = () => {
   return (
@@ -36,6 +37,7 @@ const App = () => {
             <Route path="/edit/:id" element={<EditBlog />} />
             <Route path="/my-blogs" element={<MyBlogs />} />
             <Route path="/profile" element={<MyProfile />} />
+            <Route path="/saved-articles" element={<SavedArticles />} />
           </Route>
         </Routes>
       </BrowserRouter>
