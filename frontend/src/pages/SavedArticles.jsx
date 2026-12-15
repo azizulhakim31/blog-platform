@@ -4,8 +4,8 @@ import { Link } from "react-router-dom";
 import { FiBookmark, FiArrowLeft } from "react-icons/fi";
 import toast from "react-hot-toast";
 
-import Navbar from "../components/layout/Navbar";
-import Footer from "../components/layout/Footer";
+import Navbar from "../components/common/Navbar";
+import Footer from "../components/common/Footer";
 import BlogCard from "../components/blog/BlogCard";
 
 import { getBookmarks } from "../services/bookmarkService";
