@@ -85,38 +85,93 @@ const createBlog = async (req, res, next) => {
     }
 };
 
+
 const getBlogs = async (req, res, next) => {
     try {
-        const { search, category, page = 1, limit = 10 } = req.query;
+        const {
+            search = "",
+            category = "",
+            page = 1,
+            limit = 9,
+            sort = "latest",
+        } = req.query;
 
+        // Validate pagination
         const currentPage = Math.max(1, Number(page) || 1);
-        const perPage = Math.min(50, Math.max(1, Number(limit) || 10));
+        const perPage = Math.min(
+            50,
+            Math.max(1, Number(limit) || 9)
+        );
 
+        const skip = (currentPage - 1) * perPage;
+
+        // Build MongoDB filter
         const filter = {
             status: "published",
         };
 
+        // Search by title, excerpt, or tags
+        if (search.trim()) {
+            const escapedSearch = search.trim().replace(
+                /[.*+?^${}()|[\]\\]/g,
+                "\\$&"
+            );
+
+            const searchRegex = new RegExp(
+                escapedSearch,
+                "i"
+            );
+
+            filter.$or = [
+                { title: searchRegex },
+                { excerpt: searchRegex },
+                { tags: searchRegex },
+            ];
+        }
+
+        // Category filter
         if (category && category !== "All") {
             filter.category = category;
         }
 
-        if (search) {
-            const safeSearch = search.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        // Sorting options
+        const sortOptions = {
+            latest: { createdAt: -1 },
+            oldest: { createdAt: 1 },
+            popular: { likesCount: -1, createdAt: -1 },
+        };
 
-            filter.$or = [
-                { title: { $regex: safeSearch, $options: "i" } },
-                { excerpt: { $regex: safeSearch, $options: "i" } },
-                { tags: { $regex: safeSearch, $options: "i" } },
-            ];
-        }
+        const selectedSort = sortOptions[sort] || sortOptions.latest;
 
+        // Count matching articles
         const totalBlogs = await Blog.countDocuments(filter);
 
-        const blogs = await Blog.find(filter)
-            .populate("author", "name username avatar")
-            .sort({ createdAt: -1 })
-            .skip((currentPage - 1) * perPage)
-            .limit(perPage);
+        // Aggregate articles
+        const blogs = await Blog.aggregate([
+            { $match: filter },
+
+            {
+                $addFields: {
+                    likesCount: {
+                        $size: {
+                            $ifNull: ["$likes", []],
+                        },
+                    },
+                },
+            },
+
+            { $sort: selectedSort },
+
+            { $skip: skip },
+
+            { $limit: perPage },
+        ]);
+
+        // Populate author information
+        await Blog.populate(blogs, {
+            path: "author",
+            select: "name username avatar",
+        });
 
         res.status(200).json({
             success: true,
@@ -124,6 +179,8 @@ const getBlogs = async (req, res, next) => {
             totalBlogs,
             currentPage,
             totalPages: Math.ceil(totalBlogs / perPage),
+            hasNextPage: currentPage * perPage < totalBlogs,
+            hasPrevPage: currentPage > 1,
             blogs,
         });
     } catch (error) {
