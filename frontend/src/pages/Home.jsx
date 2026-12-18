@@ -1,275 +1,289 @@
-import { FiArrowDown, FiSearch, FiTrendingUp } from "react-icons/fi";
 import { useEffect, useState } from "react";
+import { FiSearch, FiX } from "react-icons/fi";
 
 import Navbar from "../components/common/Navbar";
 import Footer from "../components/common/Footer";
+import BlogCard from "../components/blog/BlogCard";
 import FeaturedPost from "../components/blog/FeaturedPost";
 import CategoryFilter from "../components/blog/CategoryFilter";
-import BlogCard from "../components/blog/BlogCard";
+import Newsletter from "../components/common/Newsletter";
+import Pagination from "../components/common/Pagination";
 
 import { categories } from "../data/blogs";
-import Newsletter from "../components/common/Newsletter";
 import { getBlogs } from "../services/blogService";
 import formatBlog from "../utils/formatBlog";
 
 const Home = () => {
-  const [searchQuery, setSearchQuery] = useState("");
-  const [activeCategory, setActiveCategory] = useState("All");
+  const [search, setSearch] = useState("");
+  const [debouncedSearch, setDebouncedSearch] = useState("");
+  const [category, setCategory] = useState("All");
+  const [sort, setSort] = useState("latest");
   const [blogs, setBlogs] = useState([]);
   const [totalBlogs, setTotalBlogs] = useState(0);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [retryCount, setRetryCount] = useState(0);
 
   useEffect(() => {
-    let isCurrentRequest = true;
+    const timer = setTimeout(() => {
+      setDebouncedSearch(search.trim());
+      setCurrentPage(1);
+    }, 400);
+
+    return () => clearTimeout(timer);
+  }, [search]);
+
+  useEffect(() => {
+    let active = true;
 
     const fetchBlogs = async () => {
       try {
         setLoading(true);
         setError("");
 
-        const params = {
-          page: 1,
-          limit: 20,
-        };
+        const data = await getBlogs({
+          search: debouncedSearch,
+          category,
+          sort,
+          page: currentPage,
+          limit: 9,
+        });
 
-        if (searchQuery.trim()) {
-          params.search = searchQuery.trim();
-        }
+        if (!active) return;
 
-        if (activeCategory !== "All") {
-          params.category = activeCategory;
-        }
-
-        const data = await getBlogs(params);
-
-        if (isCurrentRequest) {
-          const fetchedBlogs = (data.blogs || []).map(formatBlog);
-          setBlogs(fetchedBlogs);
-          setTotalBlogs(data.totalBlogs ?? fetchedBlogs.length);
-        }
+        setBlogs((data.blogs || []).map(formatBlog));
+        setTotalBlogs(data.totalBlogs || 0);
+        setTotalPages(data.totalPages || 1);
       } catch (err) {
-        if (isCurrentRequest) {
-          setError(
-            err.response?.data?.message ||
-            "Unable to load blogs. Please try again."
-          );
-          setBlogs([]);
-          setTotalBlogs(0);
-        }
+        if (!active) return;
+
+        setError(
+          err.response?.data?.message ||
+          "Unable to load articles. Please try again."
+        );
+        setBlogs([]);
+        setTotalBlogs(0);
+        setTotalPages(1);
       } finally {
-        if (isCurrentRequest) {
+        if (active) {
           setLoading(false);
         }
       }
     };
 
-    const timer = setTimeout(fetchBlogs, 400);
+    fetchBlogs();
 
     return () => {
-      isCurrentRequest = false;
-      clearTimeout(timer);
+      active = false;
     };
-  }, [searchQuery, activeCategory, retryCount]);
+  }, [debouncedSearch, category, sort, currentPage, retryCount]);
 
-  const featuredBlog = blogs[0];
-  const latestBlogs = blogs.slice(1);
+  const handleCategoryChange = (selectedCategory) => {
+    setCategory(selectedCategory);
+    setCurrentPage(1);
+  };
+
+  const handleSortChange = (event) => {
+    setSort(event.target.value);
+    setCurrentPage(1);
+  };
+
+  const handlePageChange = (page) => {
+    setCurrentPage(page);
+    window.scrollTo({
+      top: 0,
+      behavior: "smooth",
+    });
+  };
+
+  const clearFilters = () => {
+    setSearch("");
+    setDebouncedSearch("");
+    setCategory("All");
+    setSort("latest");
+    setCurrentPage(1);
+  };
+
+  const hasFilters =
+    search.trim() !== "" || category !== "All" || sort !== "latest";
+  const featuredBlog =
+    currentPage === 1 && !hasFilters && blogs.length > 0 ? blogs[0] : null;
+  const regularBlogs = featuredBlog ? blogs.slice(1) : blogs;
 
   return (
-    <div id="home" className="min-h-screen bg-base-100 text-base-content">
+    <>
       <Navbar />
 
       <main>
-        {/* Hero */}
-        <section className="relative overflow-hidden border-b border-base-300">
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -right-20 -top-24 size-80 rounded-full bg-primary/10 blur-3xl"
-          />
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -bottom-32 -left-20 size-80 rounded-full bg-secondary/10 blur-3xl"
-          />
-          <div className="relative mx-auto max-w-7xl px-4 py-20 sm:px-6 sm:py-28 lg:px-8 lg:py-32">
-            <div className="mx-auto max-w-3xl text-center">
-              <div className="badge badge-primary badge-outline font-medium p-4">
-                <FiTrendingUp />
-                A community of curious minds
-              </div>
+        <section className="mx-auto max-w-6xl px-5 pb-12 pt-16 text-center">
+          <p className="mb-4 text-sm font-semibold uppercase tracking-[0.2em] text-primary">
+            Ideas worth sharing
+          </p>
 
-              <h1 className="mt-7 text-4xl font-black leading-tight tracking-tight sm:text-6xl lg:text-7xl">
-                Ideas become stories.
-                <span className="block mt-2 text-primary">Stories inspire change.</span>
-              </h1>
+          <h1 className="mx-auto max-w-3xl text-4xl font-bold leading-tight md:text-6xl">
+            Discover stories that
+            <span className="text-primary"> inspire </span>
+            you.
+          </h1>
 
-              <p className="mx-auto mt-5 inline-flex items-center rounded-full border border-primary/20 bg-primary/5 px-5 py-2 text-sm font-medium italic tracking-wide text-primary sm:text-base">
-                Every story deserves a place
-              </p>
+          <p className="mx-auto mt-5 max-w-2xl text-base-content/60 md:text-lg">
+            Explore ideas, knowledge, and experiences from writers around the
+            world.
+          </p>
 
-              <p className="mx-auto mt-6 max-w-2xl leading-7 text-base-content/70 sm:text-lg sm:leading-8">
-                Discover fresh perspectives, explore ideas that matter and share your own stories with a community that loves to learn.
-              </p>
+          <div className="mx-auto mt-9 flex max-w-2xl items-center gap-3 rounded-2xl border border-base-300 bg-base-100 px-4 py-2 shadow-sm">
+            <FiSearch className="shrink-0 text-xl text-base-content/50" />
 
-              <form
-                onSubmit={(event) => {
-                  event.preventDefault();
-                  document
-                    .getElementById("blogs")
-                    ?.scrollIntoView({ behavior: "smooth" })
-                }}
-                className="mx-auto mt-8 flex max-w-xl flex-col gap-3 rounded-2xl border border-base-300 bg-base-100 p-2 shadow-lg sm:flex-row"
+            <input
+              type="search"
+              placeholder="Search articles, topics, or tags..."
+              className="h-11 w-full bg-transparent outline-none"
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+              aria-label="Search articles"
+            />
+
+            {search && (
+              <button
+                type="button"
+                onClick={() => setSearch("")}
+                className="btn btn-ghost btn-sm btn-circle"
+                aria-label="Clear search"
               >
-                <div className="flex min-w-0 flex-1 items-center gap-3 px-3">
-                  <FiSearch
-                    size={20}
-                    className="shrink-0 text-base-content/50"
-                  />
-                  <input
-                    type="search"
-                    aria-label="Search articles"
-                    placeholder="Search stories, topics, authors..."
-                    value={searchQuery}
-                    onChange={(event) => setSearchQuery(event.target.value)}
-                    className="input input-ghost w-full min-w-0 focus:outline-none"
-                  />
+                <FiX />
+              </button>
+            )}
+          </div>
+        </section>
+
+        <section className="mx-auto max-w-6xl px-5 pb-16">
+          <div className="mb-7">
+            <CategoryFilter
+              categories={categories}
+              activeCategory={category}
+              onChange={handleCategoryChange}
+            />
+          </div>
+
+          <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <h2 className="text-2xl font-bold">
+                {hasFilters ? "Search results" : "Explore stories"}
+              </h2>
+
+              <p className="mt-1 text-sm text-base-content/60">
+                {loading
+                  ? "Finding articles..."
+                  : `${totalBlogs} ${totalBlogs === 1 ? "article" : "articles"
+                  } found`}
+              </p>
+            </div>
+
+            <select
+              className="select select-bordered select-sm w-44"
+              value={sort}
+              onChange={handleSortChange}
+              aria-label="Sort articles"
+            >
+              <option value="latest">Newest first</option>
+              <option value="oldest">Oldest first</option>
+              <option value="popular">Most liked</option>
+            </select>
+          </div>
+
+          {hasFilters && (
+            <div className="mb-6 flex flex-wrap items-center gap-2">
+              {debouncedSearch && (
+                <span className="badge badge-outline gap-2 p-3">
+                  Search: {debouncedSearch}
+                </span>
+              )}
+
+              {category !== "All" && (
+                <span className="badge badge-outline p-3">{category}</span>
+              )}
+
+              {sort !== "latest" && (
+                <span className="badge badge-outline p-3">
+                  {sort === "popular" ? "Most liked" : "Oldest first"}
+                </span>
+              )}
+
+              <button
+                type="button"
+                onClick={clearFilters}
+                className="btn btn-ghost btn-xs text-primary"
+              >
+                Clear filters
+              </button>
+            </div>
+          )}
+
+          {loading ? (
+            <div className="flex min-h-64 items-center justify-center">
+              <span className="loading loading-spinner loading-lg text-primary" />
+            </div>
+          ) : error ? (
+            <div className="rounded-2xl border border-error/30 p-10 text-center">
+              <h3 className="mb-2 text-xl font-bold">Something went wrong</h3>
+              <p className="mb-5 text-base-content/60">{error}</p>
+              <button
+                type="button"
+                className="btn btn-primary"
+                onClick={() => setRetryCount((count) => count + 1)}
+              >
+                Retry
+              </button>
+            </div>
+          ) : blogs.length === 0 ? (
+            <div className="rounded-2xl border border-base-300 px-5 py-16 text-center">
+              <FiSearch className="mx-auto mb-4 text-4xl text-base-content/40" />
+
+              <h3 className="mb-2 text-xl font-bold">No articles found</h3>
+              <p className="mb-6 text-base-content/60">
+                Try a different search term or category.
+              </p>
+
+              <button
+                type="button"
+                onClick={clearFilters}
+                className="btn btn-primary"
+              >
+                Clear filters
+              </button>
+            </div>
+          ) : (
+            <>
+              {featuredBlog && (
+                <div className="mb-12">
+                  <FeaturedPost blog={featuredBlog} />
                 </div>
-                <button
-                  type="submit"
-                  className="btn btn-primary"
-                >
-                  Explore stories
-                </button>
-              </form>
+              )}
 
-              <a
-                href="#featured"
-                className="mt-8 inline-flex items-center gap-2 text-sm font-medium text-base-content/60 transition hover:text-primary"
-              >
-                Discover today's featured story <FiArrowDown />
-              </a>
-            </div>
-          </div>
-        </section>
+              {regularBlogs.length > 0 && (
+                <div className="grid gap-7 sm:grid-cols-2 lg:grid-cols-3">
+                  {regularBlogs.map((blog) => (
+                    <BlogCard key={blog.id} blog={blog} />
+                  ))}
+                </div>
+              )}
 
-        {/* Featured article */}
-        <section
-          id="featured"
-          className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20"
-        >
-          {!loading && !error && featuredBlog && (
-            <div className="mb-7 flex items-end justify-between gap-4">
-              <div>
-                <p className="text-sm font-bold uppercase tracking-widest text-primary">
-                  Editor's pick
-                </p>
-                <h2 className="mt-2 text-3xl font-extrabold tracking-tight sm:text-4xl">
-                  The story to start with
-                </h2>
-              </div>
-            </div>
-          )}
-
-          {!loading && !error && featuredBlog && (
-            <FeaturedPost blog={featuredBlog} />
-          )}
-        </section>
-
-        {/* Latest articles */}
-        <section
-          id="blogs"
-          className="border-y border-base-300 bg-base-200/50"
-        >
-          <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
-            <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
-              <div>
-                <p className="text-sm font-bold uppercase tracking-widest text-primary">
-                  The reading list
-                </p>
-                <h2 className="mt-2 text-3xl font-extrabold tracking-tight sm:text-4xl">
-                  Latest stories
-                </h2>
-                <p className="mt-3 max-w-xl text-base-content/65">
-                  Fresh ideas and useful perspectives from our writers.
-                </p>
-              </div>
-
-              <span className="badge badge-primary badge-outline">
-                {totalBlogs} {totalBlogs === 1 ? "article" : "articles"}
-              </span>
-            </div>
-
-            <div className="mt-8">
-              <CategoryFilter
-                categories={categories}
-                activeCategory={activeCategory}
-                onChange={setActiveCategory}
+              <Pagination
+                currentPage={currentPage}
+                totalPages={totalPages}
+                onPageChange={handlePageChange}
               />
-            </div>
-
-            {loading && (
-              <div className="flex justify-center py-16">
-                <span className="loading loading-spinner loading-lg text-primary" />
-              </div>
-            )}
-
-            {!loading && error && (
-              <div className="mt-8 rounded-2xl border border-error/20 bg-error/10 px-6 py-12 text-center">
-                <p className="text-error">{error}</p>
-                <button
-                  type="button"
-                  className="btn btn-primary btn-sm mt-5"
-                  onClick={() => setRetryCount((count) => count + 1)}
-                >
-                  Try again
-                </button>
-              </div>
-            )}
-
-            {!loading && !error && blogs.length > 0 && latestBlogs.length > 0 && (
-              <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-                {latestBlogs.map((blog) => (
-                  <BlogCard key={blog.id} blog={blog} />
-                ))}
-              </div>
-            )}
-
-            {!loading && !error && blogs.length === 0 && (
-              <div className="mt-8 rounded-2xl border border-dashed border-base-300 bg-base-100 px-6 py-16 text-center">
-                <FiSearch className="mx-auto text-3xl text-base-content/40" />
-                <h3 className="mt-4 text-xl font-bold">
-                  No stories found
-                </h3>
-                <p className="mt-2 text-base-content/65">
-                  Try another keyword or choose a different category.
-                </p>
-                <button
-                  type="button"
-                  className="btn btn-primary btn-sm mt-5"
-                  onClick={() => {
-                    setSearchQuery("")
-                    setActiveCategory("All")
-                  }}
-                >
-                  Clear filters
-                </button>
-              </div>
-            )}
-          </div>
+            </>
+          )}
         </section>
 
-        {/* Newsletter */}
-        <section
-          id="newsletter"
-          className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20"
-        >
-          <Newsletter />
-        </section>
-
+        <Newsletter />
       </main>
 
       <Footer />
-    </div>
+    </>
   );
 };
 
