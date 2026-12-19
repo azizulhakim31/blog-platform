@@ -76,42 +76,66 @@ const getComments = async (req, res, next) => {
 
 const addComment = async (req, res, next) => {
     try {
-        const { content } = req.body;
+        const { id } = req.params;
+        const { content, parentCommentId } = req.body;
 
         if (!content || !content.trim()) {
-            res.status(400);
-            throw new Error("Comment cannot be empty");
+            return res.status(400).json({
+                success: false,
+                message: "Comment content is required"
+            });
         }
 
-        if (content.trim().length > 1000) {
-            res.status(400);
-            throw new Error("Comment cannot exceed 1000 characters");
+        const blog = await Blog.findById(id);
+
+        if (!blog || blog.status !== "published") {
+            return res.status(404).json({
+                success: false,
+                message: "Published blog not found"
+            });
         }
 
-        const blog = await Blog.findOne({
-            _id: req.params.id,
-            status: "published",
-        });
+        let parentComment = null;
 
-        if (!blog) {
-            res.status(404);
-            throw new Error("Blog not found.");
+        if (parentCommentId) {
+            parentComment = await Comment.findOne({
+                _id: parentCommentId,
+                blog: id
+            });
+
+            if (!parentComment) {
+                return res.status(404).json({
+                    success: false,
+                    message: "Parent comment not found"
+                });
+            }
+
+            if (parentComment.parentComment) {
+                return res.status(400).json({
+                    success: false,
+                    message: "You can only reply to a main comment"
+                });
+            }
         }
-
 
         const comment = await Comment.create({
-            blog: blog._id,
+            blog: id,
             author: req.user._id,
             content: content.trim(),
+            parentComment: parentComment ? parentComment._id : null
         });
 
         const populatedComment = await Comment.findById(comment._id)
             .populate("author", "name username avatar");
 
+        await Blog.findByIdAndUpdate(id, {
+            $inc: { commentsCount: 1 }
+        });
+
         res.status(201).json({
             success: true,
-            message: "Comment added successfully",
-            comment: populatedComment,
+            message: parentComment ? "Reply added successfully" : "Comment added successfully",
+            comment: populatedComment
         });
     } catch (error) {
         next(error);
