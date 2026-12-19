@@ -42,26 +42,32 @@ const toggleLike = async (req, res, next) => {
 
 const getComments = async (req, res, next) => {
     try {
-        const blog = await Blog.findOne({
-            _id: req.params.id,
-            status: "published"
-        });
+        const { id } = req.params;
 
-        if (!blog) {
-            res.status(404);
-            throw new Error("Blog not found.");
-        }
-
-        const comments = await Comment.find({
-            blog: blog._id,
-        })
+        const comments = await Comment.find({ blog: id })
             .populate("author", "name username avatar")
             .sort({ createdAt: -1 });
+
+        const topLevelComments = comments.filter(
+            (comment) => !comment.parentComment
+        );
+
+        const replies = comments.filter(
+            (comment) => comment.parentComment
+        );
+
+        const threadedComments = topLevelComments.map((comment) => ({
+            ...comment.toObject(),
+            replies: replies.filter(
+                (reply) =>
+                    reply.parentComment.toString() === comment._id.toString()
+            )
+        }));
 
         res.status(200).json({
             success: true,
             count: comments.length,
-            comments
+            comments: threadedComments,
         });
     } catch (error) {
         next(error);
