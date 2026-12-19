@@ -48,8 +48,11 @@ export const getBlogComments = async (blogId) => {
     return data;
 };
 
-export const addBlogComment = async (blogId, content) => {
-    const { data } = await api.post(`/blogs/${blogId}/comments`, { content });
+export const addBlogComment = async (blogId, content, parentCommentId = null) => {
+    const { data } = await api.post(`/blogs/${blogId}/comments`, {
+        content,
+        parentCommentId
+    });
 
     return data;
 };
