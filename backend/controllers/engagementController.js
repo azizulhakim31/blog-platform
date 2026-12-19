@@ -144,34 +144,36 @@ const addComment = async (req, res, next) => {
 
 const updateComment = async (req, res, next) => {
     try {
+        const { id } = req.params;
         const { content } = req.body;
 
         if (!content || !content.trim()) {
-            res.status(400);
-            throw new Error("Comment cannot be empty.");
+            return res.status(400).json({
+                success: false,
+                message: "Comment content is required."
+            });
         }
 
-        if (content.trim().length > 1000) {
-            res.status(400);
-            throw new Error("Comment cannot exceed 1000 characters");
-        }
-
-        const comment = await Comment.findById(req.params.id);
+        const comment = await Comment.findById(id);
 
         if (!comment) {
-            res.status(404);
-            throw new Error("Comment not found.");
+            return res.status(404).json({
+                success: false,
+                message: "Comment not found."
+            });
         }
 
         if (comment.author.toString() !== req.user._id.toString()) {
-            res.status(403);
-            throw new Error("You are not allowed to edit this comment.");
+            return res.status(403).json({
+                success: false,
+                message: "You are not allowed to edit this comment."
+            });
         }
 
         comment.content = content.trim();
         await comment.save();
 
-        const updatedComment = await Comment.findById(comment._id)
+        const updatedComment = await Comment.findById(id)
             .populate("author", "name username avatar");
 
         res.status(200).json({
