@@ -1,4 +1,4 @@
-import { FiArrowUpRight, FiClock } from "react-icons/fi";
+import { FiArrowUpRight, FiClock, FiMessageCircle } from "react-icons/fi";
 import { Link } from "react-router-dom";
 import AvatarImage from "../common/AvatarImage";
 
@@ -26,6 +26,10 @@ const BlogCard = ({ blog }) => {
                     <span>.</span>
                     <FiClock />
                     <span>{blog.readTime}</span>
+                    <span className="flex items-center gap-1">
+                        <FiMessageCircle />
+                        {blog.commentsCount || 0}
+                    </span>
                 </div>
 
                 <h3 className="mt-3 text-xl font-bold leading-snug tracking-tight">

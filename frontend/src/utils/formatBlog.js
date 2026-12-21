@@ -18,9 +18,7 @@ const formatBlog = (blog) => {
         authorUsername: blog.author?.username || "",
         avatar: blog.author?.avatar || "",
 
-        cover:
-            blog.coverImage ||
-            "https://placehold.co/1200x700?text=BlogSpace",
+        cover: blog.coverImage || "https://placehold.co/1200x700?text=Relato",
 
         date: blog.createdAt
             ? new Date(blog.createdAt).toLocaleDateString("en-US", {
@@ -34,6 +32,7 @@ const formatBlog = (blog) => {
         content,
         tags: blog.tags || [],
         likes: blog.likes || [],
+        commentsCount: blog.commentsCount || 0,
         status: blog.status,
     };
 };
