@@ -83,7 +83,26 @@ const markAsRead = async (req, res, next) => {
     } catch (error) {
         next(error);
     }
-}
+};
+
+const markAllAsRead = async (req, res, next) => {
+    try {
+        await Notification.updateMany(
+            {
+                recipient: req.user._id,
+                isRead: false
+            },
+            { isRead: true }
+        );
+
+        res.status(200).json({
+            success: true,
+            message: "All notifications marked as read"
+        });
+    } catch (error) {
+        next(error)
+    }
+};
 
 
-module.exports = { getNotifications, getUnreadCount };
+module.exports = { getNotifications, getUnreadCount, markAsRead, markAllAsRead };
