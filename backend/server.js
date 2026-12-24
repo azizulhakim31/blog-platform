@@ -12,6 +12,7 @@ const engagementRoutes = require("./routes/engagementRoutes");
 const uploadRoutes = require("./routes/uploadRoutes");
 const profileRoutes = require("./routes/profileRoutes");
 const bookmarkRoutes = require("./routes/bookmarkRoutes");
+const notificationRoutes = require("./routes/notificationRoutes");
 
 const { notFound, errorHandler } = require("./middleware/errorMiddleware");
 
@@ -29,18 +30,19 @@ app.use("/api", engagementRoutes);
 app.use("/api/uploads", uploadRoutes);
 app.use("/api/users", profileRoutes);
 app.use("/api/bookmarks", bookmarkRoutes);
+app.use("/api/notifications", notificationRoutes);
 
 app.get("/", (req, res) => {
     res.status(200).json({
         success: true,
-        message: "Welcome to BlogSpace API!",
+        message: "Welcome to Relato API!",
     });
 });
 
 app.get("/api/health", (req, res) => {
     res.status(200).json({
         success: true,
-        message: "BlogSpace API is running!",
+        message: "Relato API is running!",
     });
 });
 
