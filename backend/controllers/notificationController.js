@@ -41,5 +41,21 @@ const getNotifications = async (req, res, next) => {
     }
 };
 
+const getUnreadCount = async (req, res, next) => {
+    try {
+        const unreadCount = await Notification.countDocuments({
+            recipient: req.user._id,
+            isRead: false
+        });
 
-module.exports = { getNotifications };
+        res.status(200).json({
+            sucess: true,
+            unreadCount
+        });
+    } catch (error) {
+        next(error);
+    }
+};
+
+
+module.exports = { getNotifications, getUnreadCount };
