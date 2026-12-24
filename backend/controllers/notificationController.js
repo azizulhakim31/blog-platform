@@ -1,0 +1,45 @@
+const Notification = require("../models/Notification");
+
+const getNotifications = async (req, res, next) => {
+    try {
+        const page = Math.max(1, Number(req.query.page) || 1);
+        const limit = Math.min(50, Math.max(1, Number(req.query.limit) || 20));
+
+        const skip = (page - 1) * limit;
+
+        const filter = {
+            recipient: req.user._id
+        };
+
+        const [notifications, total, unreadCount] =
+            await Promise.all([
+                Notification.find(filter)
+                    .populate("sender", "name username avatar")
+                    .populate("blog", "title slug")
+                    .sort({ createdAt: -1 })
+                    .skip(skip)
+                    .limit(limit),
+
+                Notification.countDocuments(filter),
+
+                Notification.countDocuments({
+                    ...filter,
+                    isRead: false,
+                }),
+            ]);
+
+        res.status(200).json({
+            success: true,
+            notifications,
+            total,
+            unreadCount,
+            currentPage: page,
+            totalPages: Math.ceil(total / limit)
+        });
+    } catch (error) {
+        next(error);
+    }
+};
+
+
+module.exports = { getNotifications };
