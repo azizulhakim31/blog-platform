@@ -148,6 +148,47 @@ const addComment = async (req, res, next) => {
             $inc: { commentsCount: 1 }
         });
 
+        const notificationRecipients = new Map();
+
+        if (blog.author.toString() !== req.user._id.toString()) {
+            notificationRecipients.set(
+                blog.author.toString(),
+                {
+                    recipient: blog.author,
+                    type: "comment",
+                    message: "comment on your blog"
+                }
+            );
+        }
+
+        if (parentComment) {
+            const parentAuthor = parentComment.author;
+
+            if (parentAuthor.toString() !== req.user._id.toString()) {
+                notificationRecipients.set(
+                    parentAuthor.toString(),
+                    {
+                        recipient: parentAuthor,
+                        type: "reply",
+                        message: "replied to your comment"
+                    }
+                );
+            }
+        }
+
+        await Promise.all(
+            [...notificationRecipients.values()].map((item) =>
+                createNotification({
+                    recipient: item.recipient,
+                    sender: req.user._id,
+                    type: item.type,
+                    blog: blog._id,
+                    comment: comment._id,
+                    message: item.message
+                })
+            )
+        );
+
         res.status(201).json({
             success: true,
             message: parentComment ? "Reply added successfully" : "Comment added successfully",
