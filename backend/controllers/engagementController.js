@@ -1,16 +1,17 @@
 const Blog = require("../models/Blog");
 const Comment = require("../models/Comment");
+const Notification = require("../models/Notification");
+const createNotification = require("../utils/createNotification");
 
 const toggleLike = async (req, res, next) => {
     try {
-        const blog = await Blog.findOne({
-            _id: req.params.id,
-            status: "published",
-        });
+        const blog = await Blog.findById(req.params.id);
 
-        if (!blog) {
-            res.status(404);
-            throw new Error("Blog not found");
+        if (!blog || blog.status !== "published") {
+            return res.status(404).json({
+                success: false,
+                message: "Published blog not found"
+            });
         }
 
         const userId = req.user._id.toString();
@@ -21,8 +22,23 @@ const toggleLike = async (req, res, next) => {
 
         if (alreadyLiked) {
             blog.likes.pull(req.user._id);
+
+            await Notification.deleteOne({
+                recipient: blog.author,
+                sender: req.user._id,
+                blog: blog._id,
+                type: "like"
+            });
         } else {
             blog.likes.addToSet(req.user._id);
+
+            await createNotification({
+                recipient: blog.author,
+                sender: req.user._id,
+                type: "like",
+                blog: blog._id,
+                message: "liked your blog"
+            });
         }
 
         await blog.save();
