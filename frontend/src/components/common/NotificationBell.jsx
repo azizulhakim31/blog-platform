@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 
 import { getNotifications, getUnreadCount, markNotificationAsRead } from "../../services/notificationService";
+import { FiCornerUpLeft, FiHeart, FiMessageCircle } from "react-icons/fi";
 
 const NotificationBell = () => {
     const [notifications, setNotifications] = useState([]);
@@ -42,4 +43,43 @@ const NotificationBell = () => {
 
         return () => clearInterval(interval);
     }, []);
+
+    const handleOpen = () => {
+        const nextOpen = !open;
+        setOpen(nextOpen);
+
+        if (nextOpen) {
+            loadNotifications();
+        }
+    };
+
+    const handleRead = async (notification) => {
+        try {
+            if (!notification.isRead) {
+                await markNotificationAsRead(notification._id);
+
+                setNotifications((previous) =>
+                    previous.map((item) =>
+                        item._id === notification._id
+                            ? { ...item, isRead: true }
+                            : item
+                    )
+                );
+
+                setUnreadCount((previous) =>
+                    Math.max(0, previous - 1)
+                );
+            }
+
+            setOpen(false);
+        } catch (error) {
+            console.error("Mark read error:", error);
+        }
+    };
+
+    const getIcon = (type) => {
+        if (type === "like") return <FiHeart className="text-error" />;
+        if (type === "reply") return <FiCornerUpLeft />;
+        return <FiMessageCircle className="text-primary" />;
+    }
 }
