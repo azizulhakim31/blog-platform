@@ -5,6 +5,7 @@ import toast from "react-hot-toast";
 import {
     FiBookOpen,
     FiBookmark,
+    FiArrowLeft,
     FiCamera,
     FiEdit2,
     FiMail,
@@ -62,6 +63,14 @@ const Dashboard = () => {
             <Navbar />
 
             <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
+                <Link
+                    to="/"
+                    className="mb-6 inline-flex items-center gap-2 text-sm text-base-content/60 hover:text-primary"
+                >
+                    <FiArrowLeft />
+                    Back to home
+                </Link>
+
                 <section className="rounded-3xl border border-base-300 bg-base-100 p-5 shadow-sm sm:p-8 lg:p-10">
                     <div className="relative isolate overflow-hidden rounded-2xl border border-primary/10 bg-linear-to-br from-primary/10 via-base-100 to-base-100 p-6 sm:p-8">
                         <div className="pointer-events-none absolute -right-12 -top-16 size-56 rounded-full bg-primary/10 blur-3xl" />

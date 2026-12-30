@@ -1,7 +1,9 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { FiBell, FiHeart, FiMessageCircle, FiCornerUpLeft, FiCheck, FiTrash2 } from "react-icons/fi";
+import { FiArrowLeft, FiBell, FiHeart, FiMessageCircle, FiCornerUpLeft, FiCheck, FiTrash2 } from "react-icons/fi";
 
+import Navbar from "../components/common/Navbar";
+import Footer from "../components/common/Footer";
 import { getNotifications, markNotificationAsRead, markAllNotificationsAsRead, deleteNotification } from "../services/notificationService";
 
 const Notifications = () => {
@@ -109,163 +111,177 @@ const Notifications = () => {
     };
 
     return (
-        <main className="min-h-screen bg-base-200/40 px-4 py-10">
-            <div className="mx-auto max-w-3xl">
-                <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
-                    <div>
-                        <h1 className="text-3xl font-bold">
-                            Notifications
-                        </h1>
+        <>
+            <Navbar />
 
-                        <p className="mt-2 text-sm text-base-content/60">
-                            Stay updated with activity on your blogs.
-                        </p>
-                    </div>
-
-                    <button
-                        onClick={handleMarkAllRead}
-                        disabled={unreadCount === 0 || loading}
-                        className="btn btn-outline btn-sm"
+            <main className="min-h-screen bg-base-200/40 px-4 py-10">
+                <div className="mx-auto max-w-3xl">
+                    <Link
+                        to="/"
+                        className="mb-6 inline-flex items-center gap-2 text-sm text-base-content/60 hover:text-primary"
                     >
-                        <FiCheck />
-                        Mark all as read
-                    </button>
-                </div>
+                        <FiArrowLeft />
+                        Back to home
+                    </Link>
 
-                <div className="mb-4 flex items-center gap-2 text-sm text-base-content/60">
-                    <FiBell />
-                    {unreadCount} unread notifications
-                </div>
+                    <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
+                        <div>
+                            <h1 className="text-3xl font-bold">
+                                Notifications
+                            </h1>
 
-                {loading ? (
-                    <div className="flex justify-center py-16">
-                        <span className="loading loading-spinner loading-lg" />
-                    </div>
-                ) : error ? (
-                    <div className="alert alert-error">
-                        <span>{error}</span>
+                            <p className="mt-2 text-sm text-base-content/60">
+                                Stay updated with activity on your blogs.
+                            </p>
+                        </div>
 
                         <button
-                            className="btn btn-sm"
-                            onClick={loadNotifications}
+                            onClick={handleMarkAllRead}
+                            disabled={unreadCount === 0 || loading}
+                            className="btn btn-outline btn-sm"
                         >
-                            Retry
+                            <FiCheck />
+                            Mark all as read
                         </button>
                     </div>
-                ) : notifications.length === 0 ? (
-                    <div className="rounded-xl border border-base-300 bg-base-100 p-12 text-center">
-                        <FiBell
-                            className="mx-auto mb-4 text-base-content/30"
-                            size={40}
-                        />
 
-                        <h2 className="text-lg font-semibold">
-                            No notifications yet
-                        </h2>
-
-                        <p className="mt-2 text-sm text-base-content/60">
-                            When someone interacts with your blogs,
-                            notifications will appear here.
-                        </p>
+                    <div className="mb-4 flex items-center gap-2 text-sm text-base-content/60">
+                        <FiBell />
+                        {unreadCount} unread notifications
                     </div>
-                ) : (
-                    <div className="overflow-hidden rounded-xl border border-base-300 bg-base-100">
-                        {notifications.map((notification) => (
-                            <div
-                                key={notification._id}
-                                className={`flex items-start gap-3 border-b border-base-300 p-4 last:border-b-0 ${!notification.isRead
-                                    ? "bg-primary/5"
-                                    : ""
-                                    }`}
+
+                    {loading ? (
+                        <div className="flex justify-center py-16">
+                            <span className="loading loading-spinner loading-lg" />
+                        </div>
+                    ) : error ? (
+                        <div className="alert alert-error">
+                            <span>{error}</span>
+
+                            <button
+                                className="btn btn-sm"
+                                onClick={loadNotifications}
                             >
-                                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-base-200">
-                                    {getIcon(notification.type)}
-                                </div>
+                                Retry
+                            </button>
+                        </div>
+                    ) : notifications.length === 0 ? (
+                        <div className="rounded-xl border border-base-300 bg-base-100 p-12 text-center">
+                            <FiBell
+                                className="mx-auto mb-4 text-base-content/30"
+                                size={40}
+                            />
 
-                                <div className="min-w-0 flex-1">
-                                    <p className="text-sm">
-                                        <strong>
-                                            {notification.sender?.name || "Someone"}
-                                        </strong>{" "}
-                                        {notification.message}
-                                    </p>
+                            <h2 className="text-lg font-semibold">
+                                No notifications yet
+                            </h2>
 
-                                    {notification.blog?.slug && (
-                                        <Link
-                                            to={`/blogs/${notification.blog.slug}`}
-                                            onClick={() => {
-                                                if (!notification.isRead) {
-                                                    handleMarkRead(notification._id);
-                                                }
-                                            }}
-                                            className="mt-1 block truncate text-sm text-primary hover:underline"
-                                        >
-                                            {notification.blog.title}
-                                        </Link>
-                                    )}
-
-                                    <p className="mt-2 text-xs text-base-content/50">
-                                        {new Date(
-                                            notification.createdAt
-                                        ).toLocaleString()}
-                                    </p>
-
-                                    {!notification.isRead && (
-                                        <button
-                                            onClick={() =>
-                                                handleMarkRead(notification._id)
-                                            }
-                                            className="btn btn-ghost btn-xs mt-2"
-                                        >
-                                            <FiCheck />
-                                            Mark as read
-                                        </button>
-                                    )}
-                                </div>
-
-                                <button
-                                    onClick={() =>
-                                        handleDelete(notification._id)
-                                    }
-                                    className="btn btn-ghost btn-sm btn-square text-error"
-                                    aria-label="Delete notification"
+                            <p className="mt-2 text-sm text-base-content/60">
+                                When someone interacts with your blogs,
+                                notifications will appear here.
+                            </p>
+                        </div>
+                    ) : (
+                        <div className="overflow-hidden rounded-xl border border-base-300 bg-base-100">
+                            {notifications.map((notification) => (
+                                <div
+                                    key={notification._id}
+                                    className={`flex items-start gap-3 border-b border-base-300 p-4 last:border-b-0 ${!notification.isRead
+                                        ? "bg-primary/5"
+                                        : ""
+                                        }`}
                                 >
-                                    <FiTrash2 />
-                                </button>
-                            </div>
-                        ))}
-                    </div>
-                )}
+                                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-base-200">
+                                        {getIcon(notification.type)}
+                                    </div>
 
-                {!loading && totalPages > 1 && (
-                    <div className="mt-6 flex items-center justify-center gap-4">
-                        <button
-                            className="btn btn-outline btn-sm"
-                            disabled={page <= 1}
-                            onClick={() =>
-                                setPage((previous) => previous - 1)
-                            }
-                        >
-                            Previous
-                        </button>
+                                    <div className="min-w-0 flex-1">
+                                        <p className="text-sm">
+                                            <strong>
+                                                {notification.sender?.name || "Someone"}
+                                            </strong>{" "}
+                                            {notification.message}
+                                        </p>
 
-                        <span className="text-sm">
-                            Page {page} of {totalPages}
-                        </span>
+                                        {notification.blog?.slug && (
+                                            <Link
+                                                to={`/blogs/${notification.blog.slug}`}
+                                                onClick={() => {
+                                                    if (!notification.isRead) {
+                                                        handleMarkRead(notification._id);
+                                                    }
+                                                }}
+                                                className="mt-1 block truncate text-sm text-primary hover:underline"
+                                            >
+                                                {notification.blog.title}
+                                            </Link>
+                                        )}
 
-                        <button
-                            className="btn btn-outline btn-sm"
-                            disabled={page >= totalPages}
-                            onClick={() =>
-                                setPage((previous) => previous + 1)
-                            }
-                        >
-                            Next
-                        </button>
-                    </div>
-                )}
-            </div>
-        </main>
+                                        <p className="mt-2 text-xs text-base-content/50">
+                                            {new Date(
+                                                notification.createdAt
+                                            ).toLocaleString()}
+                                        </p>
+
+                                        {!notification.isRead && (
+                                            <button
+                                                onClick={() =>
+                                                    handleMarkRead(notification._id)
+                                                }
+                                                className="btn btn-ghost btn-xs mt-2"
+                                            >
+                                                <FiCheck />
+                                                Mark as read
+                                            </button>
+                                        )}
+                                    </div>
+
+                                    <button
+                                        onClick={() =>
+                                            handleDelete(notification._id)
+                                        }
+                                        className="btn btn-ghost btn-sm btn-square text-error"
+                                        aria-label="Delete notification"
+                                    >
+                                        <FiTrash2 />
+                                    </button>
+                                </div>
+                            ))}
+                        </div>
+                    )}
+
+                    {!loading && totalPages > 1 && (
+                        <div className="mt-6 flex items-center justify-center gap-4">
+                            <button
+                                className="btn btn-outline btn-sm"
+                                disabled={page <= 1}
+                                onClick={() =>
+                                    setPage((previous) => previous - 1)
+                                }
+                            >
+                                Previous
+                            </button>
+
+                            <span className="text-sm">
+                                Page {page} of {totalPages}
+                            </span>
+
+                            <button
+                                className="btn btn-outline btn-sm"
+                                disabled={page >= totalPages}
+                                onClick={() =>
+                                    setPage((previous) => previous + 1)
+                                }
+                            >
+                                Next
+                            </button>
+                        </div>
+                    )}
+                </div>
+            </main>
+
+            <Footer />
+        </>
     );
 };
 

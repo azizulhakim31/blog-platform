@@ -18,7 +18,7 @@ export const markNotificationAsRead = async (id) => {
     return data;
 }
 
-export const markAllNotificationAsRead = async () => {
+export const markAllNotificationsAsRead = async () => {
     const { data } = await api.put("/notifications/read-all");
 
     return data;

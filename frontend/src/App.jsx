@@ -15,6 +15,7 @@ import MyBlogs from "./pages/MyBlogs";
 import AuthorProfile from "./pages/AuthorProfile";
 import MyProfile from "./pages/MyProfile";
 import SavedArticles from "./pages/SavedArticles";
+import Notifications from "./pages/Notifications";
 
 const App = () => {
   return (
@@ -38,6 +39,7 @@ const App = () => {
             <Route path="/my-blogs" element={<MyBlogs />} />
             <Route path="/profile" element={<MyProfile />} />
             <Route path="/saved-articles" element={<SavedArticles />} />
+            <Route path="/notifications" element={<Notifications />} />
           </Route>
         </Routes>
       </BrowserRouter>
