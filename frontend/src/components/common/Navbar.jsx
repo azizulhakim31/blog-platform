@@ -3,6 +3,7 @@ import { FiBookOpen, FiMenu, FiX, FiSearch, FiLayout, FiLogOut } from "react-ico
 import { useAuth } from "../../context/AuthContext";
 import { Link, useNavigate } from "react-router-dom";
 import AvatarImage from "./AvatarImage";
+import NotificationBell from "./NotificationBell";
 
 
 const Navbar = () => {
@@ -58,41 +59,46 @@ const Navbar = () => {
           </Link>
 
           {isAuthenticated ? (
-            <div className="dropdown dropdown-end hidden sm:block">
-              <button
-                type="button"
-                tabIndex={0}
-                className="btn btn-ghost gap-2"
-              >
-                {user?.avatar ? (
-                  <AvatarImage
-                    src={user.avatar}
-                    alt={user.name}
-                    className="h-9 w-9 rounded-full object-cover"
-                  />
-                ) : (
-                  <div className="flex h-9 w-9 items-center justify-center rounded-full bg-primary text-white">
-                    {user?.name?.charAt(0).toUpperCase()}
-                  </div>
-                )}
-                <span className="max-w-28 truncate">{user?.name}</span>
-              </button>
+            <div className="flex items-center gap-2">
 
-              <ul
-                tabIndex={0}
-                className="menu dropdown-content z-50 mt-3 w-52 rounded-box border border-base-300 bg-base-100 p-2 shadow-lg"
-              >
-                <li>
-                  <Link to="/dashboard">
-                    <FiLayout /> Dashboard
-                  </Link>
-                </li>
-                <li>
-                  <button onClick={handleLogout}>
-                    <FiLogOut /> Logout
-                  </button>
-                </li>
-              </ul>
+              <div className="dropdown dropdown-end hidden sm:block">
+                <button
+                  type="button"
+                  tabIndex={0}
+                  className="btn btn-ghost gap-2"
+                >
+                  {user?.avatar ? (
+                    <AvatarImage
+                      src={user.avatar}
+                      alt={user.name}
+                      className="h-9 w-9 rounded-full object-cover"
+                    />
+                  ) : (
+                    <div className="flex h-9 w-9 items-center justify-center rounded-full bg-primary text-white">
+                      {user?.name?.charAt(0).toUpperCase()}
+                    </div>
+                  )}
+                  <span className="max-w-28 truncate">{user?.name}</span>
+                </button>
+
+                <ul
+                  tabIndex={0}
+                  className="menu dropdown-content z-50 mt-3 w-52 rounded-box border border-base-300 bg-base-100 p-2 shadow-lg"
+                >
+                  <li>
+                    <Link to="/dashboard">
+                      <FiLayout /> Dashboard
+                    </Link>
+                  </li>
+                  <li>
+                    <button onClick={handleLogout}>
+                      <FiLogOut /> Logout
+                    </button>
+                  </li>
+                </ul>
+              </div>
+              <NotificationBell />
+
             </div>
           ) : (
             <div className="hidden items-center gap-2 sm:flex">
