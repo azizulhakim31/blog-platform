@@ -86,7 +86,8 @@ const registerUser = async (req, res, next) => {
                 username: user.username,
                 email: user.email,
                 avatar: user.avatar,
-                bio: user.bio
+                bio: user.bio,
+                role: user.role
             }
         });
     }
@@ -146,7 +147,8 @@ const loginUser = async (req, res, next) => {
                 username: user.username,
                 email: user.email,
                 avatar: user.avatar,
-                bio: user.bio
+                bio: user.bio,
+                role: user.role
             }
         });
     }
@@ -165,6 +167,7 @@ const getCurrentUser = async (req, res) => {
             email: req.user.email,
             avatar: req.user.avatar,
             bio: req.user.bio,
+            role: req.user.role,
         },
     });
 };
