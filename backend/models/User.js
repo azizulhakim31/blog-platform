@@ -42,12 +42,18 @@ const userSchema = new mongoose.Schema(
             maxlength: 300,
         },
 
-        bookmarks:[
+        role: {
+            type: String,
+            enum: ["user", "admin"],
+            default: "user",
+        },
+
+        bookmarks: [
             {
-                type:mongoose.Schema.Types.ObjectId,
-                ref:"Blog",
+                type: mongoose.Schema.Types.ObjectId,
+                ref: "Blog",
             }
-        ],
+        ]
     },
     {
         timestamps: true
