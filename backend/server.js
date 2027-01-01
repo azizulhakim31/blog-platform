@@ -12,7 +12,8 @@ const engagementRoutes = require("./routes/engagementRoutes");
 const uploadRoutes = require("./routes/uploadRoutes");
 const profileRoutes = require("./routes/profileRoutes");
 const bookmarkRoutes = require("./routes/bookmarkRoutes");
-const notificationRoutes = require("./routes/notificationRoutes");
+const bookmarkRoutes = require("./routes/bookmarkRoutes");
+const reportRoutes = require("./routes/reportRoutes");
 
 const { notFound, errorHandler } = require("./middleware/errorMiddleware");
 
@@ -31,6 +32,7 @@ app.use("/api/uploads", uploadRoutes);
 app.use("/api/users", profileRoutes);
 app.use("/api/bookmarks", bookmarkRoutes);
 app.use("/api/notifications", notificationRoutes);
+app.use("/api/reports", reportRoutes);
 
 app.get("/", (req, res) => {
     res.status(200).json({
