@@ -88,4 +88,50 @@ const getAllUsers = async (req, res, next) => {
     }
 };
 
-module.exports = { getDashboardStats };
+// Change a user's role
+const updateUserRole = async (req, res, next) => {
+    try {
+        const { role } = req.body;
+
+        if (!["user", "admin"].includes(role)) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid user role",
+            });
+        }
+
+        if (req.params.id === req.user._id.toString()) {
+            return res.status(400).json({
+                success: false,
+                message: "You cannot change your own role",
+            });
+        }
+
+        const user = await User.findById(req.params.id);
+
+        if (!user) {
+            return res.status(404).json({
+                success: false,
+                message: "User not found",
+            });
+        }
+
+        user.role = role;
+        await user.save();
+
+        res.status(200).json({
+            success: true,
+            message: "User role updated successfully",
+            user: {
+                _id: user._id,
+                name: user.name,
+                email: user.email,
+                role: user.role,
+            },
+        });
+    } catch (error) {
+        next(error);
+    }
+};
+
+module.exports = { getDashboardStats, getAllUsers, updateUserRole };
