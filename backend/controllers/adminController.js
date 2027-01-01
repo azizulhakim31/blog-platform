@@ -39,4 +39,53 @@ const getDashboardStats = async (req, res, next) => {
     }
 };
 
+const getAllUsers = async (req, res, next) => {
+    try {
+        const page = Math.max(1, Number(req.query.page) || 1);
+        const limit = Math.min(
+            50,
+            Math.max(1, Number(req.query.limit) || 10)
+        );
+
+        const search = (req.query.search || "").trim();
+
+        const filter = {};
+
+        if (search) {
+            const escaped = search.replace(
+                /[.*+?^${}()|[\]\\]/g,
+                "\\$&"
+            );
+
+            const regex = new RegExp(escaped, "i");
+
+            filter.$or = [
+                { name: regex },
+                { username: regex },
+                { email: regex },
+            ];
+        }
+
+        const [users, totalUsers] = await Promise.all([
+            User.find(filter)
+                .select("-password")
+                .sort({ createdAt: -1 })
+                .skip((page - 1) * limit)
+                .limit(limit),
+
+            User.countDocuments(filter),
+        ]);
+
+        res.status(200).json({
+            success: true,
+            users,
+            totalUsers,
+            currentPage: page,
+            totalPages: Math.ceil(totalUsers / limit),
+        });
+    } catch (error) {
+        next(error);
+    }
+};
+
 module.exports = { getDashboardStats };
