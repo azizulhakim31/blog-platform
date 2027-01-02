@@ -134,4 +134,40 @@ const updateUserRole = async (req, res, next) => {
     }
 };
 
+const getAllBlogs = async (req, res, next) => {
+    try {
+        const page = Math.max(1, Number(req.query.page) || 1);
+        const limit = Math.min(
+            50,
+            Math.max(1, Number(req.query.limit) || 10)
+        );
+
+        const filter = {};
+
+        if (["published", "draft"].includes(req.query.status)) {
+            filter.status = req.query.status;
+        }
+
+        const [blogs, totalBlogs] = await Promise.all([
+            Blog.find(filter)
+                .populate("author", "name username email")
+                .sort({ createdAt: -1 })
+                .skip((page - 1) * limit)
+                .limit(limit),
+
+            Blog.countDocuments(filter),
+        ]);
+
+        res.status(200).json({
+            success: true,
+            blogs,
+            totalBlogs,
+            currentPage: page,
+            totalPages: Math.ceil(totalBlogs / limit),
+        });
+    } catch (error) {
+        next(error);
+    }
+};
+
 module.exports = { getDashboardStats, getAllUsers, updateUserRole };
